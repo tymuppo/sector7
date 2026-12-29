@@ -9,7 +9,7 @@ function CHAPTER1(G, cp) {
   };
   const med = (x, z) => G.item('Аптечка', x, .3, z, 0x33cc55, e => { P.hp = Math.min(100, P.hp + 30); G.sound(800, .2, 'sine'); G.remove(e); });
   const bat = (x, z) => G.item('Батарея костюма', x, .3, z, 0xffaa00, e => { P.armor = Math.min(100, P.armor + 25); G.sound(1000, .2, 'sine'); G.remove(e); });
-  const gun = (label, w, x, z) => { if (!P.have.includes(w)) G.item(label, x, .9, z, 0xffdd44, e => { G.give(w); G.sound(600, .2); G.remove(e); }); };
+  function gun(label, w, x, z) { if (!P.have.includes(w)) G.item(label, x, .9, z, 0xffdd44, e => { G.give(w); G.sound(600, .2); G.remove(e); }); }
   const zone = (z, n, text) => W.triggers.push({z, fn: () => { G.checkpoint(n); G.say('СВЯЗНОЙ', text); }});
 
   // Земля, границы и город за ними
@@ -21,6 +21,10 @@ function CHAPTER1(G, cp) {
     decor((i % 2 ? 1 : -1) * (19 + i % 5), 0, 10 - i * 7, 8, h, 6, i % 3 ? 0x4a4f52 : 0x5c5248);
   }
 
+  const sky = (geo, color, x, y, z) => { const m = new G.T.Mesh(geo, new G.T.MeshBasicMaterial({color, fog: false})); m.position.set(x, y, z); W.group.add(m); return m; };
+  sky(new G.T.CylinderGeometry(3, 20, 190, 6), 0x1d2a33, -55, 95, -340); sky(new G.T.BoxGeometry(1, 180, 1), 0x66ccee, -55, 95, -325);
+  [-22, 24].forEach(x => { decor(x, 0, -60, 2.5, 26, 2.5, 0x59524a); W.blink.push(sky(new G.T.SphereGeometry(.4), 0xff3322, x, 27, -60)); });
+  [-9, 9].forEach(x => W.blink.push(sky(new G.T.SphereGeometry(.5), 0xffeeaa, x, 7.8, -8)));
   // Зона 1: вагон, площадь, переулок
   box(-2, 0, 5, .3, 3, 10, 0x2f4a48); box(2, 0, 5, .3, 3, 10, 0x2f4a48); box(0, 0, 9.5, 4, 3, .3, 0x2f4a48);
   [-9, 9].forEach(x => { box(x, 0, -8, .4, 7, .4, 0x222222); decor(x, 7, -8, 1.2, .6, .6, 0xffffcc); });
@@ -36,8 +40,7 @@ function CHAPTER1(G, cp) {
   // Зона 2: конспиративная квартира
   zone(-51, 1, 'Ты на месте. Забери костюм и монтировку, потом ломай доски в подвал.');
   box(0, 0, -68, 5, .7, 2, 0x6e4c2c);
-  if (cp < 2) G.item('Защитный костюм', -2, 1, -68, 0xff8800, e => { P.suit = true; P.armor = 50; G.say('СИСТЕМА', 'Защитный костюм активирован.', '#fa0'); G.remove(e); });
-  gun('Монтировка', 1, 1.5, -68); med(8, -75);
+  if (cp < 2) G.item('Костюм ХЭВ-7', -2, 1, -68, 0xff8800, e => { P.suit = true; P.armor = 50; [400, 500, 600, 800].forEach((f, i) => setTimeout(() => G.sound(f, .35, 'sine', .5), i * 180)); G.say('СИСТЕМА', 'Костюм ХЭВ-7 активирован. Жизненные показатели в норме.', '#fa0'); G.remove(e); gun('Монтировка', 1, 1.5, -68); }); med(8, -75);
   wall(-90, 0, 3, 0x6b5340);
   if (cp < 2) { const b = box(0, 0, -90, 3, 5, .4, 0x9a7038); b.fragile = true; b.hp = 40; }
   [[-6, -80], [-5, -80], [7, -60]].forEach(([x, z]) => G.prop('crate', x, z));
@@ -85,14 +88,15 @@ function CHAPTER1(G, cp) {
   }
   const dark = () => {
     const d = P.p.z < -90 && P.p.z > -140;
-    G.hemi.intensity = d ? .12 : .75; G.scene.background.set(d ? 0x050808 : 0x56605f); G.scene.fog.color.copy(G.scene.background);
+    G.hemi.intensity = d ? .25 : 1.1; G.sun.intensity = d ? 0 : .6; G.scene.background.set(d ? 0x050808 : 0x56605f); G.scene.fog.color.copy(G.scene.background);
     requestAnimationFrame(() => G.world === W && dark());
   };
   dark();
 
   // Зона 5: блокпост и катер
+  if (cp < 4) { const s = decor(-5, .45, -154, 14, .02, .02, 0xff0000); s.mesh.material.emissive.set(0xff0000); s.mesh.raycast = () => {}; W.lasers.push({s, z: -154, x1: -12, x2: 2}); G.prop('red', -4, -151); }
   zone(-202, 4, 'Последний блокпост. Возьми винтовку, катер ждёт в канале.');
-  gun('Импульсная винтовка', 3, 0, -205); med(-10, -204); bat(10, -204);
+  gun('Импульсная винтовка', 3, 0, -205); gun('Дробовик Патруля', 4, 2.5, -205); med(-10, -204); bat(10, -204);
   [[-7, -216], [0, -222], [7, -216]].forEach(([x, z]) => box(x, 0, z, 3, 1.5, 1.2, 0x55584f));
   [[-5, -230], [5, -230]].forEach(([x, z]) => G.prop('red', x, z));
   decor(0, .02, -250, 24, .02, 12, 0x1d5360);

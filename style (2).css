@@ -23,3 +23,10 @@ p{max-width:520px;font-size:12px;color:#aaa}
 #save.on{opacity:1}
 #cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fa0;pointer-events:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+h1 i{display:block;font:700 .35em Tahoma,sans-serif;color:#ff9d00}
+#menu button,.panel{backdrop-filter:blur(8px);background-color:#10141899;flex-shrink:0}
+#menu button:hover{color:#ff9d00}
+.card{height:76px;display:flex;align-items:flex-end;text-shadow:0 1px 4px #000}
+#menu .card.a{background:linear-gradient(0deg,#000a,#0000),linear-gradient(90deg,#3d4a4c 30%,#8a503c 30% 45%,#56605f 45% 70%,#1d2a33 70%)}
+#menu .card.b{background:linear-gradient(#6b5a48 45%,#8a3b22 45% 60%,#1d5360 60%)}
+#menu .card.c{background:repeating-linear-gradient(90deg,#20303a 0 40px,#2d6a70 40px 46px)}
